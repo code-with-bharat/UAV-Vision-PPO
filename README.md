@@ -2,84 +2,117 @@
 
 **Vision-Based Autonomous UAV Navigation and Agricultural Field Coverage using Proximal Policy Optimization (PPO)**
 
-An experimental research project focused on autonomous UAV navigation in agricultural environments using computer vision, reinforcement learning, and simulation-based testing.
+An experimental UAV navigation and agricultural field coverage project combining computer vision, reinforcement learning, ROS 2, PX4, and Gazebo simulation.
 
-The project integrates **Python, PyTorch, PPO, ROS 2, PX4, and Gazebo Harmonic** to explore vision-based navigation and autonomous field coverage.
+The project explores autonomous navigation through agricultural environments, crop-row traversal, obstacle-aware route planning, and multi-row field coverage.
 
 ## Project Overview
 
-The objective is to develop a vision-based UAV navigation system capable of navigating agricultural environments, following coverage routes, and interacting with a simulated PX4 flight-control stack.
+The objective is to develop a vision-based UAV navigation system capable of understanding a simulated agricultural environment and navigating through crop rows while considering obstacles and coverage requirements.
 
-Key areas of development:
+The project includes:
 
-- Vision-based UAV environment and observation processing.
-- Reinforcement learning using Proximal Policy Optimization.
-- Multi-row agricultural field coverage.
-- Waypoint navigation and trajectory evaluation.
+- Vision-based UAV navigation environments.
+- PPO-based reinforcement learning experiments.
+- Agricultural farm simulation environments.
+- Crop-row and waypoint planning.
 - ROS 2 and PX4 integration.
-- Simulation and safety-oriented testing.
+- Gazebo Harmonic simulation.
+- Evaluation, visualization, and coverage analysis.
 
-## System Architecture
+## Technology Stack
 
-The project is organized into the following modules:
-
-| Directory | Description |
+| Category | Technologies |
 |---|---|
-| `configs/` | Training and simulation configurations |
-| `env/` | UAV navigation and simulation environments |
-| `training/` | PPO training implementations |
-| `evaluation/` | Model evaluation and trajectory analysis |
-| `visualization/` | Trajectory and result visualization |
-| `models/` | Model-related documentation |
-| `ros2_px4_ws/` | ROS 2 and PX4 integration |
-| `tests/` | Environment, coverage and pipeline tests |
-| `results/` | Experimental plots and screenshots |
-| `docs/` | Technical documentation |
+| Programming | Python |
+| Deep Learning | PyTorch |
+| Reinforcement Learning | PPO, Stable-Baselines3 |
+| Environment | Gymnasium |
+| Computer Vision | OpenCV |
+| Numerical Computing | NumPy |
+| Visualization | Matplotlib |
+| Robotics Middleware | ROS 2 |
+| Flight Control | PX4 |
+| Simulation | Gazebo Harmonic |
 
-## Technologies Used
+## Project Structure
 
-- Python
-- PyTorch
-- Stable-Baselines3
-- Gymnasium
-- OpenCV
-- NumPy
-- Matplotlib
-- ROS 2
-- PX4 Autopilot
-- Gazebo Harmonic
+```text
+UAV-Vision-PPO/
+│
+├── configs/             # Training and simulation configurations
+├── docs/                # Architecture and implementation documentation
+├── env/                 # UAV navigation and farm environments
+├── evaluation/          # Evaluation and analysis scripts
+├── models/              # Model-related documentation
+├── results/
+│   ├── plots/
+│   └── live_farm/       # Farm simulation output images
+│
+├── ros2_px4_ws/
+│   └── src/
+│       └── uav_ppo_bridge/
+│
+├── tests/               # Environment and pipeline tests
+├── training/            # PPO training scripts
+├── visualization/       # Trajectory visualization utilities
+│
+├── requirements.txt
+└── README.md
+```
 
 ## Experimental Results
 
-Selected experimental observations:
+The following results were obtained during different simulation experiments:
 
-| Experiment | Result |
+| Experiment | Observed Result |
 |---|---|
-| Hybrid multi-row simulation | 11/11 waypoints |
-| Supervisory assists in hybrid simulation | 144 |
-| Six-row simulation demonstration | 99/99 waypoints |
+| Hybrid multi-row simulation | 11/11 waypoints reached, with 144 supervisory assists |
+| Six-row simulation demonstration | 99/99 waypoints reached using deterministic PX4 position-setpoint tracking |
 | Field coverage | 83.75% (402/480 cells) |
-| FarmPPO6 training progress | 149,504 / 3,000,000 steps |
+| FarmPPO6 training | 149,504 of 3,000,000 planned steps completed before interruption |
 
-**Important experimental distinctions:**
-
-- The six-row demonstration used deterministic PX4 position-setpoint tracking, not learned PPO control.
-- The FarmPPO6 training run was interrupted and did not complete its planned 3 million steps.
-- Physical UAV flight has not been demonstrated.
+**Important:** The six-row demonstration used deterministic tracking, not learned PPO control. The results from the different experiments should not be interpreted as one fully PPO-controlled flight demonstration.
 
 ## Visual Results
 
-### UAV Visualization
+The following images show the simulated agricultural environment, crop-row layouts, route planning, obstacle analysis, and coverage progress.
 
-![UAV Visualization](results/plots/UAV.png)
+### 1. Farm Environment and Overview
 
-### Simulation Screenshot
+![Farm overview](results/live_farm/farm_overview_aerial.png)
 
-![Simulation Screenshot](results/screenshots/Screenshot%202026-08-26%20230042.png)
+![Detected environment map](results/live_farm/detected_environment_map.png)
 
-Additional experimental results and implementation details are available in the `results/` and `docs/` directories.
+### 2. Crop-Row Detection and Alignment
 
-## Installation
+![Six crop rows](results/live_farm/farm_six_rows_annotated_environment.png)
+
+![Crop row alignment](results/live_farm/farm_crop_row_alignment_overlay.png)
+
+![Six crop rows route plot](results/live_farm/6_crop_rows_route_plot.png)
+
+### 3. Route Planning and Obstacle Analysis
+
+![Farm route closeup](results/live_farm/farm_c8_route_closeup.png)
+
+![Inflated keepout regions](results/live_farm/farm_c8_full_inflated_keepout.png)
+
+![Obstacle annotation](results/live_farm/farm_obstacle_annotation_overlay.png)
+
+![Effective obstacle radius](results/live_farm/farm_obstacle_effective_radius_overlay.png)
+
+![Manual obstacle candidates](results/live_farm/farm_manual_obstacle_candidates.png)
+
+![Contour numbered audit](results/live_farm/farm_contour_numbered_audit.png)
+
+![Farm SDF validation](results/live_farm/farm_sdf_validation_overlay.png)
+
+### 4. Coverage Progress
+
+![Farm coverage progress](results/live_farm/UAV%20Farm%20Coverage%20Progress%20Infographic.png)
+
+## Installation and Setup
 
 Clone the repository:
 
@@ -88,57 +121,55 @@ git clone https://github.com/code-with-bharat/UAV-Vision-PPO.git
 cd UAV-Vision-PPO
 ```
 
-Create a Python virtual environment:
+Create and activate a Python virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it:
+Linux:
 
-**Linux:**
 ```bash
 source .venv/bin/activate
 ```
 
-**Windows:**
+Windows:
+
 ```powershell
-.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 ```
 
-Install dependencies:
+Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Testing
-
-Run the available Python tests:
-
-```bash
-python -m pytest tests/
-```
-
-Additional ROS 2 and PX4 integration requirements may apply to simulation-specific components.
+**Note:** ROS 2, PX4, and Gazebo require separate installation and configuration. Refer to the documentation in the `docs/` directory before running the integrated simulation.
 
 ## Documentation
 
-Technical documentation is available in the `docs/` directory:
+Additional technical documentation is available in the `docs/` directory:
 
-- Algorithm architecture
-- Algorithm usage notes
-- Implementation status
-- Experimental evidence reconciliation
+- `ALGORITHM_ARCHITECTURE.md` – Algorithm and system architecture.
+- `ALGORITHM_USAGE.md` – Usage notes.
+- `IMPLEMENTATION_STATUS.md` – Implementation status.
+- `FarmPPO_Evidence_Reconciliation.md` – Experimental evidence and result reconciliation.
 
-## Project Status
+## Current Limitations
 
-This is an experimental research and development project. Some components are implemented and tested in simulation, while further reinforcement-learning development, integration, and validation remain ongoing.
+- FarmPPO6 training was interrupted before reaching its planned training steps.
+- The six-row demonstration used deterministic position-setpoint tracking rather than learned PPO control.
+- Physical UAV flight testing has not been demonstrated.
+- Model checkpoints and large training outputs are not included in this repository.
+- This is an experimental research project, not a production-ready or certified flight-control system.
 
-**This project is not a production-ready or certified UAV flight-control system.**
+## Author
+
+**Bharat Kumar Choudhary**
+
+GitHub: [@code-with-bharat](https://github.com/code-with-bharat)
 
 ---
 
-**Author:** Bharat Kumar Choudhary
-
-**GitHub:** [code-with-bharat](https://github.com/code-with-bharat)
+*Developed as an experimental project exploring reinforcement learning, computer vision, and autonomous UAV navigation for agricultural applications.*
