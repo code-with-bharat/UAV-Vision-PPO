@@ -1,0 +1,79 @@
+# FarmPPO6 3,000,000 Timestep Training Configuration
+# Autonomous Six-Row UAV Agricultural Coverage
+
+meta:
+  model_id: "FarmPPO6"
+  target_timesteps: 3000000
+  preserves_existing_checkpoints: true
+  prior_models: ["FarmPPO1", "FarmPPO2", "FarmPPO3", "FarmPPO4", "FarmPPO5"]
+
+ppo_hyperparameters:
+  total_timesteps: 3000000
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  learning_rate: 0.0003
+  lr_schedule: "linear"
+  min_learning_rate: 0.00003
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.20
+  ent_coef: 0.01
+  vf_coef: 0.50
+  max_grad_norm: 0.50
+  normalize_advantage: true
+
+environment:
+  gui: false
+  image_width: 128
+  image_height: 128
+  channels: 3
+  seed: 42
+  max_steps_per_episode: 2500
+  hybrid_25d_altitude_hold: true
+  cruise_altitude_m: 2.50
+  acceptance_radius_m: 0.80
+
+curriculum:
+  enable_curriculum: true
+  stages:
+    stage_1:
+      name: "single_row_bidirectional"
+      timesteps: 600000
+      description: "Equal Northward (+Y) and Southward (-Y) row passes to eliminate directional bias."
+    stage_2:
+      name: "row_end_transitions"
+      timesteps: 600000
+      description: "Row-end turning maneuvers and inter-row lateral transitions (+X Eastward shifts)."
+    stage_3:
+      name: "multi_row_traversal"
+      timesteps: 800000
+      description: "Multi-row coverage corridors (2 to 4 rows) encountering static farm obstacles."
+    stage_4:
+      name: "full_six_row_coverage"
+      timesteps: 1000000
+      description: "Complete 6-row agricultural zig-zag coverage followed by safe landing approach."
+
+rewards:
+  w_coverage_progress: 1.0
+  w_row_traversal: 10.0
+  w_zigzag_transition: 15.0
+  w_mission_complete: 100.0
+  w_target_progress: 2.0
+  w_obstacle_clearance: 0.05
+  w_collision_penalty: 50.0
+  w_smooth_control: 0.05
+  w_stability: 0.03
+  w_efficiency: 0.01
+  w_loop_penalty: 0.05
+  w_heading_alignment: 0.02
+  w_landing_approach: 20.0
+  w_landing_touchdown: 30.0
+  w_timeout_penalty: 15.0
+
+checkpointing:
+  checkpoint_freq_steps: 50000
+  eval_freq_steps: 25000
+  eval_episodes: 5
+  best_checkpoint_metric: "evaluation_mean_coverage_and_return"
+  tensorboard: true
